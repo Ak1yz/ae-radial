@@ -29,7 +29,7 @@ namespace AeRadial
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
-            ClientSize = new Size(660, 430);
+            ClientSize = new Size(660, 472);
             TopMost = true;
 
             Label sizeLabel = new Label();
@@ -59,20 +59,49 @@ namespace AeRadial
             scaleVal.Location = new Point(526, 27);
             Controls.Add(scaleVal);
 
-            Controls.Add(Header("外环（外圈 8 格）", 22, 68));
-            Controls.Add(Header("内环（内圈 8 格）", 346, 68));
+            Label keyLabel = new Label();
+            keyLabel.Text = "唤出按键";
+            keyLabel.AutoSize = true;
+            keyLabel.ForeColor = TextCol;
+            keyLabel.Location = new Point(22, 67);
+            Controls.Add(keyLabel);
+
+            SlotCombo keyCombo = new SlotCombo();
+            keyCombo.Location = new Point(96, 59);
+            keyCombo.Width = 130;
+            for (int i = 0; i < WheelData.TriggerNames.Length; i++) keyCombo.Items.Add(WheelData.TriggerNames[i]);
+            keyCombo.SelectedIndex = Array.IndexOf(WheelData.TriggerKeys, WheelData.TriggerVk);
+            keyCombo.SelectedIndexChanged += delegate
+            {
+                if (loading) return;
+                int idx = keyCombo.SelectedIndex;
+                if (idx < 0) return;
+                WheelData.SetTrigger(WheelData.TriggerKeys[idx]);
+                WheelData.Save();
+            };
+            Controls.Add(keyCombo);
+
+            Label keyHint = new Label();
+            keyHint.Text = "按住它呼出轮盘，松开执行（只在 AE 窗口里生效）";
+            keyHint.AutoSize = true;
+            keyHint.ForeColor = Dim;
+            keyHint.Location = new Point(240, 67);
+            Controls.Add(keyHint);
+
+            Controls.Add(Header("外环（外圈 8 格）", 22, 100));
+            Controls.Add(Header("内环（内圈 8 格）", 346, 100));
 
             for (int i = 0; i < 8; i++)
             {
-                AddRow(true, i, 24, 70, 96 + i * 36);
-                AddRow(false, i, 348, 394, 96 + i * 36);
+                AddRow(true, i, 24, 70, 128 + i * 36);
+                AddRow(false, i, 348, 394, 128 + i * 36);
             }
 
             Label tip = new Label();
             tip.Text = "修改立即生效并自动保存";
             tip.AutoSize = true;
             tip.ForeColor = Dim;
-            tip.Location = new Point(22, 396);
+            tip.Location = new Point(22, 430);
             Controls.Add(tip);
 
             Button done = new Button();
@@ -81,7 +110,7 @@ namespace AeRadial
             done.FlatAppearance.BorderColor = Edge;
             done.BackColor = Accent;
             done.ForeColor = Color.White;
-            done.Location = new Point(556, 382);
+            done.Location = new Point(556, 416);
             done.Size = new Size(82, 30);
             done.DialogResult = DialogResult.OK;
             Controls.Add(done);

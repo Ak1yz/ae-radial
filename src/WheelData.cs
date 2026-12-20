@@ -56,6 +56,25 @@ namespace AeRadial
         // 轮盘大小，百分比
         public static int ScalePercent = 100;
 
+        // 唤出键（Win32 虚拟键码），默认 Caps Lock（Tab 在 AE 里有冲突）
+        public static int TriggerVk = 0x14;
+
+        // 设置里可选的唤出键
+        public static readonly int[] TriggerKeys = new int[] { 0x14, 0x09, 0xC0, 0x70 };
+        public static readonly string[] TriggerNames = new string[] { "Caps Lock", "Tab", "~ / `", "F1" };
+
+        public static string TriggerName
+        {
+            get
+            {
+                for (int i = 0; i < TriggerKeys.Length; i++)
+                {
+                    if (TriggerKeys[i] == TriggerVk) return TriggerNames[i];
+                }
+                return "Caps Lock";
+            }
+        }
+
         public static string FilePath
         {
             get
@@ -94,6 +113,11 @@ namespace AeRadial
                     {
                         ParseSlots(val, InnerSlots);
                     }
+                    else if (key == "trigger")
+                    {
+                        int v;
+                        if (int.TryParse(val, out v)) SetTrigger(v);
+                    }
                 }
             }
             catch
@@ -101,6 +125,13 @@ namespace AeRadial
             }
         }
 
+        public static void SetTrigger(int vk)
+        {
+            for (int i = 0; i < TriggerKeys.Length; i++)
+            {
+                if (TriggerKeys[i] == vk) { TriggerVk = vk; return; }
+            }
+        }
         static void ParseSlots(string val, int[] slots)
         {
             string[] parts = val.Split(',');
@@ -120,6 +151,7 @@ namespace AeRadial
                 Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
                 StringBuilder sb = new StringBuilder();
                 sb.AppendLine("scale=" + ScalePercent);
+                sb.AppendLine("trigger=" + TriggerVk);
                 sb.AppendLine("outer=" + Join(OuterSlots));
                 sb.AppendLine("inner=" + Join(InnerSlots));
                 File.WriteAllText(FilePath, sb.ToString(), new UTF8Encoding(false));

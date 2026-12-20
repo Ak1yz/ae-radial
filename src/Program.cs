@@ -41,7 +41,8 @@ namespace AeRadial
             {
                 if (!created)
                 {
-                    MessageBox.Show("AE 轮盘已经在运行了。" + Environment.NewLine + Environment.NewLine + "图标在任务栏右下角的托盘区（折叠在 ^ 里）。" + Environment.NewLine + "打开 After Effects，在 AE 窗口里按住 Tab 呼出轮盘，松手执行。", "AE 轮盘", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    WheelData.Load();
+                    MessageBox.Show("AE 轮盘已经在运行了。" + Environment.NewLine + Environment.NewLine + "图标在任务栏右下角的托盘区（折叠在 ^ 里）。" + Environment.NewLine + "打开 After Effects，在 AE 窗口里按住 " + WheelData.TriggerName + " 呼出轮盘，松手执行。", "AE 轮盘", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
                 WheelData.Load();
@@ -79,6 +80,7 @@ namespace AeRadial
         readonly WheelForm wheel;
         readonly KeyboardHook hook;
         readonly ToolStripMenuItem autoStartItem;
+        readonly ToolStripMenuItem titleItem;
 
         public TrayContext()
         {
@@ -86,19 +88,19 @@ namespace AeRadial
             wheel.RequestSettings = ShowSettings;
 
             hook = new KeyboardHook();
-            hook.OnTabDown = HandleTabDown;
-            hook.OnTabUp = HandleTabUp;
+            hook.OnTriggerDown = HandleTriggerDown;
+            hook.OnTriggerUp = HandleTriggerUp;
             hook.OnEscDown = HandleEsc;
 
             autoStartItem = new ToolStripMenuItem("开机自启");
             autoStartItem.Checked = IsAutoStartEnabled();
             autoStartItem.Click += ToggleAutoStart;
 
-            ToolStripMenuItem title = new ToolStripMenuItem("AE 轮盘 · 按住 Tab 呼出");
-            title.Enabled = false;
+            titleItem = new ToolStripMenuItem("AE 轮盘 · " + TriggerPhrase());
+            titleItem.Enabled = false;
 
             ContextMenuStrip menu = new ContextMenuStrip();
-            menu.Items.Add(title);
+            menu.Items.Add(titleItem);
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add(new ToolStripMenuItem("设置…", null, new EventHandler(OnSettingsMenu)));
             menu.Items.Add(autoStartItem);
@@ -106,10 +108,10 @@ namespace AeRadial
 
             tray = new NotifyIcon();
             tray.Icon = SystemIcons.Application;
-            tray.Text = "AE 轮盘：按住 Tab 呼出";
+            tray.Text = "AE 轮盘：" + TriggerPhrase();
             tray.ContextMenuStrip = menu;
             tray.Visible = true;
-            new ToastForm("AE 轮盘 · 启动成功", "在 AE 里按住 Tab 呼出轮盘，松手执行").Show();
+            new ToastForm("AE 轮盘 · 启动成功", "在 AE 里按住 " + WheelData.TriggerName + " 呼出轮盘，松手执行").Show();
         }
 
         void ShowSettings()
@@ -118,6 +120,13 @@ namespace AeRadial
             {
                 f.ShowDialog();
             }
+            titleItem.Text = "AE 轮盘 · " + TriggerPhrase();
+            tray.Text = "AE 轮盘：" + TriggerPhrase();
+        }
+
+        static string TriggerPhrase()
+        {
+            return "按住 " + WheelData.TriggerName + " 呼出";
         }
 
         void OnSettingsMenu(object sender, EventArgs e)
@@ -125,7 +134,7 @@ namespace AeRadial
             ShowSettings();
         }
 
-        bool HandleTabDown()
+        bool HandleTriggerDown()
         {
             if (wheel.Visible) return true; // 按住产生的重复 keydown，直接吞掉
             if (!AeWindow.IsForeground()) return false; // 不在 AE 里就不拦 Tab
@@ -133,7 +142,7 @@ namespace AeRadial
             return true;
         }
 
-        bool HandleTabUp()
+        bool HandleTriggerUp()
         {
             if (!wheel.Visible) return false;
             wheel.Commit();

@@ -10,7 +10,6 @@ namespace AeRadial
         const int WM_KEYUP = 0x0101;
         const int WM_SYSKEYDOWN = 0x0104;
         const int WM_SYSKEYUP = 0x0105;
-        const int VK_TAB = 0x09;
         const int VK_ESCAPE = 0x1B;
 
         [StructLayout(LayoutKind.Sequential)]
@@ -41,8 +40,8 @@ namespace AeRadial
         IntPtr hook;
 
         // 回调返回 true 表示吞掉该按键
-        public Func<bool> OnTabDown;
-        public Func<bool> OnTabUp;
+        public Func<bool> OnTriggerDown;
+        public Func<bool> OnTriggerUp;
         public Func<bool> OnEscDown;
 
         public KeyboardHook()
@@ -62,13 +61,14 @@ namespace AeRadial
                 bool up = msg == WM_KEYUP || msg == WM_SYSKEYUP;
                 int vk = (int)k.vkCode;
 
-                if (down && vk == VK_TAB)
+                int triggerVk = WheelData.TriggerVk;
+                if (down && vk == triggerVk)
                 {
-                    if (OnTabDown != null && OnTabDown()) return (IntPtr)1;
+                    if (OnTriggerDown != null && OnTriggerDown()) return (IntPtr)1;
                 }
-                else if (up && vk == VK_TAB)
+                else if (up && vk == triggerVk)
                 {
-                    if (OnTabUp != null && OnTabUp()) return (IntPtr)1;
+                    if (OnTriggerUp != null && OnTriggerUp()) return (IntPtr)1;
                 }
                 else if (down && vk == VK_ESCAPE)
                 {
